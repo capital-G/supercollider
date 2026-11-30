@@ -18,7 +18,7 @@ Bridge : UGen {
 	*ar {|func, trigger ...args|
 		var counter = allFunctions.size;
 		allFunctions = allFunctions.add(func);
-		^this.multiNew('audio', counter, trigger, args.size, args);
+		^this.multiNew('audio', counter, trigger, args.size, *args);
 	}
 
 	*prCallFunc {|num ...args|
