@@ -15,21 +15,29 @@ SC_Bridge* gBridge = nullptr;
 
 class SC_BridgeSynth : public SCUnit {
 public:
-    SC_BridgeSynth() { set_calc_function<SC_BridgeSynth, &SC_BridgeSynth::next>(); }
+    SC_BridgeSynth() {
+        mNumParams = in0(2);
+        set_calc_function<SC_BridgeSynth, &SC_BridgeSynth::next>();
+    }
 
 private:
     void next(int numSamples) {
         for (int i = 0; i < numSamples; ++i) {
             if (in(1)[i] > 0.0f) {
-                callSclang(static_cast<int>(in0(0)));
+                callSclang(static_cast<int>(in0(0)), i);
             }
             out(0)[i] = mLastValue;
         }
     }
 
-    void callSclang(int funcNum) {
+    void callSclang(int funcNum, int sample) {
         gBridge->functionId = funcNum;
-        gBridge->numValues = 0;
+        gBridge->numValues = mNumParams;
+
+        for (int i = 0; i < mNumParams; ++i) {
+            gBridge->values[i] = mInBuf[i + 3][sample];
+        }
+
         gBridge->state.store(BRIDGE_REQUEST_READY);
         gBridge->state.notify_one();
 
@@ -41,6 +49,7 @@ private:
         };
     }
 
+    int mNumParams = 0;
     float mLastValue = 0.0f;
 };
 

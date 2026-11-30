@@ -85,7 +85,13 @@ int SC_BridgeLang::watchForCalls() {
             SetObject(g->sp, mBridgeObj);
             ++g->sp;
             SetInt(g->sp, mBridge->functionId);
-            runInterpreter(g, getsym("prCallFunc"), 2);
+
+            for (int i = 0; i < mBridge->numValues; i++) {
+                ++g->sp;
+                SetFloat(g->sp, mBridge->values[i]);
+            }
+
+            runInterpreter(g, getsym("prCallFunc"), 2 + mBridge->numValues);
 
             float result;
             auto err = slotFloatVal(&g->result, &result);
