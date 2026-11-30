@@ -45,6 +45,7 @@ set(sclang_sources
     LangPrimSource/PyrStringPrim.cpp
     LangPrimSource/PyrSymbolPrim.cpp
     LangPrimSource/PyrUnixPrim.cpp
+    LangSource/SC_BridgeLang.cpp
     LangSource/AdvancingAllocPool.cpp
     LangSource/ByteCodeArray.cpp
     LangSource/DumpParseNode.cpp

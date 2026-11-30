@@ -93,6 +93,8 @@ set(plugin_sources
     TriggerUGens.cpp
     UnaryOpUGens.cpp
     UnpackFFTUGens.cpp
+
+    SCBridgeSynth.cpp
 )
 
 foreach(plugin_src ${plugin_sources})

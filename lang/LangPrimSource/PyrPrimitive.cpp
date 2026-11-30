@@ -4348,6 +4348,9 @@ void initPrimitives() {
     void initGUIPrimitives();
     initGUIPrimitives();
 
+    void initBridgePrimitives();
+    initBridgePrimitives();
+
 #ifdef SC_APP
     void initSCViewPrimitives();
     initSCViewPrimitives();
