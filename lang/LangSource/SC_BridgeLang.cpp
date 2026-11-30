@@ -86,8 +86,19 @@ int SC_BridgeLang::watchForCalls() {
             ++g->sp;
             SetInt(g->sp, mBridge->functionId);
             runInterpreter(g, getsym("prCallFunc"), 2);
-            g->canCallOS = true;
 
+            float result;
+            auto err = slotFloatVal(&g->result, &result);
+            if (err == 0) {
+                mBridge->returnValues[0] = result;
+                mBridge->numReturnValues = 1;
+                mBridge->returnType = RETURN_FLOATS;
+            } else {
+                mBridge->numReturnValues = 0;
+                mBridge->returnType = RETURN_NONE;
+            }
+
+            g->canCallOS = true;
 
             gLangMutex.unlock();
         }

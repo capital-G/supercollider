@@ -23,6 +23,7 @@ private:
             if (in(1)[i] > 0.0f) {
                 callSclang(static_cast<int>(in0(0)));
             }
+            out(0)[i] = mLastValue;
         }
     }
 
@@ -34,7 +35,13 @@ private:
 
         auto _ = gBridge->state.wait(BRIDGE_REQUEST_READY);
         gBridge->state.store(BRIDGE_IDLE);
+
+        if (gBridge->returnType == RETURN_FLOATS) {
+            mLastValue = gBridge->returnValues[0];
+        };
     }
+
+    float mLastValue = 0.0f;
 };
 
 bool setupShm() {

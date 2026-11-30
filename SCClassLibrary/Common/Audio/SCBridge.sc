@@ -22,6 +22,6 @@ Bridge : UGen {
 	}
 
 	*prCallFunc {|num ...args|
-		allFunctions[num].(*args);
+		^allFunctions[num].(*args);
 	}
 }
