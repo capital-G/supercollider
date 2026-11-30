@@ -191,6 +191,9 @@ public:
     bool IsPartialScanObject(PyrObject* inObject) const { return inObject == mPartialScanObj; }
     int32 GetPartialScanIndex() const { return mPartialScanSlot; }
 
+    void Pause();
+    void Resume();
+
 private:
     inline PyrObject* Allocate(size_t inNumBytesAfterHeader, int32 sizeclass, bool inCollect);
     static void throwMemfailed(size_t inNumBytes);
@@ -235,6 +238,8 @@ private:
 
     bool mDelayCollection { false };
     bool mAttemptedToCollectWhenDelayed { false };
+
+    bool mPaused = false;
 };
 
 inline void PyrGC::DLRemove(PyrObjectHdr* obj) {
@@ -332,6 +337,7 @@ inline void PyrGC::ToGrey2(PyrObjectHdr* obj) {
 }
 
 inline PyrObject* PyrGC::Allocate(size_t inNumBytesAfterHeader, int32 sizeclass, bool inRunCollection) {
+    inRunCollection = inRunCollection && !mPaused;
     if (inRunCollection && mNumToScan >= kScanThreshold) {
         Collect();
     } else {
@@ -368,6 +374,14 @@ inline PyrObject* PyrGC::Allocate(size_t inNumBytesAfterHeader, int32 sizeclass,
     return obj;
 }
 
+inline void PyrGC::Pause() { mPaused = true; }
+
+inline void PyrGC::Resume() {
+    mPaused = false;
+    if (mNumToScan >= kScanThreshold) {
+        Collect();
+    }
+}
 
 inline void PyrFrame::incrementReferenceCount() {
     // This is set to an int in the allocator.

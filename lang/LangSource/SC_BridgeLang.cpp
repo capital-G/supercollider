@@ -5,6 +5,7 @@
 #include <iostream>
 #include <thread>
 
+#include "GC.h"
 #include "PyrInterpreter.h"
 #include "PyrObject.h"
 #include "PyrPrimitive.h"
@@ -76,6 +77,7 @@ int SC_BridgeLang::watchForCalls() {
         // we run in the scsynth rt thread here - be responsbile ;)
         {
             gLangMutex.lock();
+            g->gc->Pause();
 
             // simply to avoid really nasty stuff in the RT thread
             g->canCallOS = false;
@@ -106,11 +108,12 @@ int SC_BridgeLang::watchForCalls() {
 
             g->canCallOS = true;
 
+            mBridge->state.store(BRIDGE_RESPONSE_READY);
+            mBridge->state.notify_one();
+
+            g->gc->Resume();
             gLangMutex.unlock();
         }
-
-        mBridge->state.store(BRIDGE_RESPONSE_READY);
-        mBridge->state.notify_one();
     }
 
     mBridge = nullptr;
